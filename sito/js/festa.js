@@ -86,7 +86,8 @@ export class Festa {
     const feste = festeNazioneOggi(agora);
     if (forca === 'nazione' && !feste.length) feste.push({ reg: 'WLS', nome: "St David's Day" });
     for (const f of feste) {
-      avvisi.push(`${EMOJI_FESTA[f.nome] ?? '🎉'} Happy ${f.nome}! Double story points in ${D.regPorCod.get(f.reg)?.nome ?? ''}`);
+      // sem promessa de pontos aqui: o dobro vale para todo o Reino Unido e só quando está em config/doppi.json (chip-doppi do ui.js)
+      avvisi.push(`${EMOJI_FESTA[f.nome] ?? '🎉'} Happy ${f.nome}!`);
       top.filter(l => l.regione.cod === f.reg).slice(0, 25).forEach(l => citta(l, 0.5, PAL_NAZIONE[f.reg]));
       this.nazioneOggi = f.reg;
     }

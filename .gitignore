@@ -42,3 +42,8 @@ privato/proprietario.json
 backup/
 # gerado no servidor pelo api/conto.php (villa/castelo/decoração)
 sito/data/proprieta.json
+
+# mudança de conta Hostinger (FTP da conta nova/antiga)
+config/hostinger-*.json
+# cidades das 24 portas do Advent: segredo até o dia
+privato/porte.json

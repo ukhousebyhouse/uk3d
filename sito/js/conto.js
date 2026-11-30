@@ -11,7 +11,7 @@ const libra = v => `£${Number(v).toFixed(2)}`;
 const ler = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const gravar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem storage */ } };
 const NOVITA = 'conto-v1';
-const TIPI = { giornaliero: '🎁 Daily credits', serie: '🔥 Streak bonus', ricarica: '💳 Top-up', bonus_ricarica: '🎁 First top-up bonus', rimborso: '↩️ Refund', regalo: '🎁 Gift', acquisto: '🛍️ Purchase', tesoro: '🧭 Treasure found', regalo_deco: '🎁 Decoration gift' };
+const TIPI = { giornaliero: '🎁 Daily credits', serie: '🔥 Streak bonus', ricarica: '💳 Top-up', bonus_ricarica: '🎁 First top-up bonus', rimborso: '↩️ Refund', regalo: '🎁 Gift', acquisto: '🛍️ Purchase', tesoro: '🧭 Treasure found', porta: '🎁 Advent door', regalo_deco: '🎁 Decoration gift' };
 
 export class Conto {
   constructor(D, ui) {
@@ -31,7 +31,7 @@ export class Conto {
   async iniciar() {
     const v = document.querySelector('meta[name="versione"]')?.content ?? '';
     fetch(`data/crediti.json?v=${v}`).then(r => r.json()).then(j => { this.cfg = j; }).catch(() => {});
-    try { this.p = (await this.api('io')).profilo; } catch { this.p = null; }
+    try { const j = await this.api('io'); this.p = j.profilo; this.ui.porte?.imposta(j.porta); } catch { this.p = null; }
     await this.depoisDeEntrar(location.hash === '#conto');
     // voltou da Stripe: o webhook credita em alguns segundos
     if (new URLSearchParams(location.search).get('ricarica') === 'ok' && this.p) this.aspettaRicarica(this.p.saldo);

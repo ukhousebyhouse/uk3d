@@ -13,6 +13,7 @@ import { Passeggio } from './passeggio.js';
 import { Interni } from './interni.js';
 import { intro } from './intro.js';
 import { osservaNegozi } from './statnegozi.js';
+import { Porte } from './porte.js';
 
 const VERSAO = document.querySelector('meta[name="versione"]')?.content ?? 'dev';
 const DEMO = new URLSearchParams(location.search).has('demo');   // ?demo=1: mapa de demonstração
@@ -53,6 +54,7 @@ async function iniciar() {
   decori.iniciar();
   ui.missioni = new Missioni(D, ui);
   if (location.hash === '#giochi') ui.missioni.home();   // link da bio / do "Challenge a mate"
+  if (!DEMO) ui.porte = new Porte(D, ui, mappa);         // 24 doors (Advent): antes da conta, que traz a porta do dia
   if (!DEMO) ui.conto = new Conto(D, ui);                // conta + créditos (abre sozinha com #conto)
   if (!DEMO) ui.passeggio = new Passeggio(D, mappa, citta, ui);   // andar a pé pela cidade (grátis com conta)
   if (!DEMO) ui.interni = new Interni(D, ui);                     // casa com interior (loja de créditos)

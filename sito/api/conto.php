@@ -12,6 +12,7 @@
 // Segurança: e-mail a cada acesso novo (conta já existente), recibo por e-mail a cada recarga/reembolso (_conti.php).
 declare(strict_types=1);
 require __DIR__ . '/_conti.php';
+require __DIR__ . '/_porte.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -72,6 +73,7 @@ function profilo(array $u): array {
         'proprietario' => !empty($u['proprietario']),
         'deco_prova' => !empty($u['proprietario']) ? (object)($u['deco_prova'] ?? []) : null,
         'tesori' => (($u['tesori']['giorno'] ?? '') === $oggi) ? array_values((array)$u['tesori']['presi']) : [],
+        'porte' => array_values((array)($u['porte'] ?? [])),
     ];
 }
 // @ pendente já confirmado pelo robô? liga na conta
@@ -176,12 +178,12 @@ if ($acao === 'entra') {
 
 // ---------- com sessão ----------
 $id = conti_sessione_id();
-if ($acao === 'io' && !$id) resposta(['profilo' => null]);
+if ($acao === 'io' && !$id) resposta(['profilo' => null, 'porta' => porte_pubblica()]);
 if (!$id) erro('Sign in to your account to carry on.', 401, ['uscito' => true]);
 $u = conferma_attesa($id);
 if (!$u) { conti_sessione_chiudi(); erro('Account not found. Please sign in again.', 401, ['uscito' => true]); }
 
-if ($acao === 'io') resposta(['profilo' => profilo($u)]);
+if ($acao === 'io') resposta(['profilo' => profilo($u), 'porta' => porte_pubblica()]);
 
 if ($acao === 'esci') { conti_sessione_chiudi(); resposta([]); }
 
@@ -306,6 +308,14 @@ if ($acao === 'tesoro') {
         return ['crediti' => $val, 'n' => count($t['presi'])];
     });
     resposta(['tesoro' => $r + ['max' => $max, 'avvento' => $avv], 'profilo' => profilo(conti_leggi($id))]);
+}
+
+// 24 doors (Advent): abre a porta do dia (api/_porte.php); 1 por @ por dia, fora do limite dos baús
+if ($acao === 'porta') {
+    if (!conti_limite("porta|$id", 30, 3600)) erro('Too many tries. Please try again in a bit.', 429);
+    [$r, $e] = porte_apri($id, $u, (string)($d['id'] ?? ''));
+    if ($e) erro($e);
+    resposta(['porta' => $r, 'profilo' => profilo(conti_leggi($id))]);
 }
 
 // recarga: cria a Checkout Session da Stripe (preço do crediti.json, nunca do navegador); o webhook (stripe.php) credita

@@ -129,7 +129,7 @@ export class UI {
   }
 
   rota(r) {
-    const mapa = { palazzo: () => this.palazzo(), classifica: () => this.classifica(), tabellone: () => this.tabellone(), negozi: () => this.negozi(), senzapadrone: () => this.senzaPadrone(), fiamme: () => this.fiamme(), 'come-funziona': () => this.comeFunziona(), video: () => this.video(), decora: () => this.decori?.aperto && this.decori.home(), derby: () => this.derby(), meta: () => this.meta(), gran: () => this.granElezione(), sfida: () => this.sfida(), giochi: () => this.missioni?.home(), conto: () => this.conto?.apri() };
+    const mapa = { palazzo: () => this.palazzo(), classifica: () => this.classifica(), tabellone: () => this.tabellone(), negozi: () => this.negozi(), senzapadrone: () => this.senzaPadrone(), fiamme: () => this.fiamme(), 'come-funziona': () => this.comeFunziona(), video: () => this.video(), decora: () => this.decori?.aperto && this.decori.home(), derby: () => this.derby(), meta: () => this.meta(), gran: () => this.granElezione(), sfida: () => this.sfida(), giochi: () => this.missioni?.home(), conto: () => this.conto?.apri(), advent: () => this.porte?.apri() };
     if (mapa[r]) mapa[r]();
   }
 
@@ -156,6 +156,8 @@ export class UI {
       b.innerHTML = html; b.onclick = fn; b.hidden = true;
       lista.push(b);
     };
+    // 24 doors (Advent): a porta do dia é o primeiro chip
+    if (this.porte?.oggi) add('chip-porta', this.porte.chip(), () => this.rota('advent'));
     // festas do dia (Bonfire Night, dia de cada nação, eleição...) vêm primeiro
     for (const [i, txt] of (this.festa?.avvisi ?? []).entries()) add(`chip-festa-${i}`, esc(txt), () => {
       const f = this.festa, pres = D.snap.cariche.presidente;
